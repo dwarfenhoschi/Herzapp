@@ -23,7 +23,7 @@ export default function Home() {
   const { me, byId } = useProfiles()
   const partner: Profile | undefined = Object.values(byId).find((p) => p.id !== me?.id)
   const [bursts, setBursts] = useState<Burst[]>([])
-  const [incoming, setIncoming] = useState<Event | null>(null)
+  const [news, setNews] = useState<Event[]>([])
   const [pushOn, setPushOn] = useState<boolean | null>(null)
   const shown = useRef(new Set<string>())
 
@@ -48,11 +48,9 @@ export default function Home() {
     const unseen = events.filter((e) => e.to_user === me.id && !e.seen_at && !shown.current.has(e.id))
     if (!unseen.length) return
     unseen.forEach((e) => shown.current.add(e.id))
-    const latest = unseen[0]
-    setIncoming(latest)
-    burst(EMOJI[latest.type], 6)
+    setNews((n) => [...unseen, ...n])
+    burst(EMOJI[unseen[0].type], Math.min(8, 3 + unseen.length))
     supabase.from('connection_events').update({ seen_at: new Date().toISOString() }).in('id', unseen.map((e) => e.id)).then()
-    setTimeout(() => setIncoming(null), 4000)
   }, [events, me])
 
   async function send(type: Kind, emoji: string) {
@@ -67,11 +65,28 @@ export default function Home() {
     <div className="p-6 flex flex-col items-center gap-6 pt-8 max-w-lg mx-auto">
       <h1 className="text-3xl font-bold text-rose-600 text-center">Hallo, {me?.display_name ?? 'Liebling'} {me?.avatar_emoji}</h1>
 
-      {incoming && partner && (
-        <div className="w-full rounded-3xl bg-rose-500 text-white p-4 text-center shadow-lg shadow-rose-300 animate-bounce">
-          <span className="text-4xl">{EMOJI[incoming.type]}</span>
-          <p className="font-semibold">{byId[incoming.from_user]?.display_name} hat dir {GESTURES.find((g) => g.type === incoming.type)?.verb}!</p>
-        </div>
+      {news.length > 0 && (
+        <section className="w-full rounded-3xl bg-rose-500 text-white p-4 shadow-lg shadow-rose-300 flex flex-col gap-3">
+          <div className="flex items-center gap-2">
+            <h2 className="font-bold text-lg flex-1">💌 Neu für dich seit deinem letzten Besuch</h2>
+          </div>
+          <p className="text-3xl tracking-wide">
+            {GESTURES.map((g) => {
+              const n = news.filter((e) => e.type === g.type).length
+              return n ? <span key={g.type} className="mr-3">{g.emoji}<span className="text-base align-middle"> ×{n}</span></span> : null
+            })}
+          </p>
+          <ul className="flex flex-col gap-1 text-sm max-h-48 overflow-y-auto">
+            {news.map((e) => (
+              <li key={e.id} className="flex items-center gap-2 bg-white/15 rounded-xl px-3 py-1">
+                <span className="text-lg">{EMOJI[e.type]}</span>
+                <span className="flex-1">{byId[e.from_user]?.display_name} hat dir {GESTURES.find((g) => g.type === e.type)?.verb}</span>
+                <span className="text-xs opacity-80">{time.format(new Date(e.sent_at))}</span>
+              </li>
+            ))}
+          </ul>
+          <button onClick={() => setNews([])} className="rounded-2xl bg-white text-rose-600 font-semibold py-2">Danke, ich hab dich lieb 💕</button>
+        </section>
       )}
 
       <p className="text-rose-900/70 text-center">Schick {partner ? `${partner.display_name} ${partner.avatar_emoji}` : 'deinem Schatz'} etwas Liebes:</p>

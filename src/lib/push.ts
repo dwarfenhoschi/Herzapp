@@ -17,6 +17,15 @@ export async function currentSubscription() {
 
 // Asks for permission, subscribes this phone and stores the subscription on the user's profile.
 export async function enablePush(userId: string): Promise<string | null> {
+  try {
+    return await subscribe(userId)
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e)
+    return `Einschalten hat nicht geklappt (${msg}). Bitte die App in Google Chrome öffnen und installieren, andere Browser unterstützen Push oft nicht.`
+  }
+}
+
+async function subscribe(userId: string): Promise<string | null> {
   if (!pushSupported()) return 'Dieses Gerät unterstützt keine Push-Benachrichtigungen.'
   const permission = await Notification.requestPermission()
   if (permission !== 'granted') return 'Benachrichtigungen wurden nicht erlaubt. Ihr könnt das in den Chrome-Einstellungen ändern.'
