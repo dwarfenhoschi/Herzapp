@@ -28,8 +28,9 @@ export default function MealPlan() {
     setPicker(undefined)
     await supabase.from('meal_plan_entries').insert({ iso_year: week.year, iso_week: week.week, day, recipe_id: recipe.id, servings: recipe.servings })
   }
-  const setServings = (e: PlanEntry, s: number) => supabase.from('meal_plan_entries').update({ servings: Math.max(1, s) }).eq('id', e.id)
-  const remove = (e: PlanEntry) => supabase.from('meal_plan_entries').delete().eq('id', e.id)
+  const setServings = (e: PlanEntry, s: number) => supabase.from('meal_plan_entries').update({ servings: Math.max(1, s) }).eq('id', e.id).then()
+  const moveTo = (e: PlanEntry, day: number | null) => supabase.from('meal_plan_entries').update({ day }).eq('id', e.id).then()
+  const remove = (e: PlanEntry) => supabase.from('meal_plan_entries').delete().eq('id', e.id).then()
 
   async function makeList() {
     setBusy(true)
@@ -59,13 +60,22 @@ export default function MealPlan() {
               {list.map((e) => {
                 const r = recipeById[e.recipe_id]
                 return (
-                  <li key={e.id} className="flex items-center gap-2 bg-white rounded-xl p-2 shadow-sm">
-                    {r?.image_url ? <img src={r.image_url} alt="" className="w-10 h-10 rounded-lg object-cover" /> : <span className="w-10 text-center text-2xl">🍲</span>}
-                    <Link to={`/kueche/rezept/${e.recipe_id}`} className="flex-1 text-sm leading-snug">{r?.title ?? '…'}</Link>
-                    <button onClick={() => setServings(e, e.servings - 1)} className="w-7 h-7 rounded-full bg-rose-50">−</button>
-                    <span className="text-xs w-6 text-center">{e.servings}</span>
-                    <button onClick={() => setServings(e, e.servings + 1)} className="w-7 h-7 rounded-full bg-rose-50">＋</button>
-                    <button onClick={() => remove(e)} className="text-rose-300 px-1" aria-label="Entfernen">✕</button>
+                  <li key={e.id} className="bg-white rounded-xl p-2 shadow-sm flex flex-col gap-2">
+                    <div className="flex items-center gap-2">
+                      {r?.image_url ? <img src={r.image_url} alt="" className="w-10 h-10 rounded-lg object-cover" /> : <span className="w-10 text-center text-2xl">🍲</span>}
+                      <Link to={`/kueche/rezept/${e.recipe_id}`} className="flex-1 min-w-0 text-sm leading-snug">{r?.title ?? '…'}</Link>
+                      <button onClick={() => remove(e)} className="w-9 h-9 shrink-0 rounded-full bg-rose-50 text-rose-500" aria-label="Aus dem Wochenplan entfernen">🗑️</button>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <select value={e.day ?? ''} onChange={(ev) => moveTo(e, ev.target.value ? Number(ev.target.value) : null)}
+                        className="flex-1 rounded-lg border border-rose-200 bg-white px-2 py-1 text-sm" aria-label="Tag">
+                        <option value="">Ganze Woche</option>
+                        {DAYS.map((d, i) => <option key={d} value={i + 1}>{d}, {dayDate(week, i + 1)}</option>)}
+                      </select>
+                      <button onClick={() => setServings(e, e.servings - 1)} className="w-7 h-7 rounded-full bg-rose-50">−</button>
+                      <span className="text-xs w-14 text-center">{e.servings} Port.</span>
+                      <button onClick={() => setServings(e, e.servings + 1)} className="w-7 h-7 rounded-full bg-rose-50">＋</button>
+                    </div>
                   </li>
                 )
               })}

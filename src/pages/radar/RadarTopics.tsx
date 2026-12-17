@@ -29,7 +29,7 @@ export default function RadarTopics() {
           <li key={t.id} className={`bg-white rounded-2xl p-3 shadow-sm flex items-center gap-3 ${t.hidden ? 'opacity-50' : ''}`}>
             <span className="text-2xl">{t.emoji}</span>
             <span className="flex-1">{t.name}</span>
-            <button onClick={() => supabase.from('radar_topics').update({ hidden: !t.hidden }).eq('id', t.id)} className="text-sm text-rose-600">
+            <button onClick={() => supabase.from('radar_topics').update({ hidden: !t.hidden }).eq('id', t.id).then()} className="text-sm text-rose-600">
               {t.hidden ? 'Einblenden' : 'Ausblenden'}
             </button>
           </li>

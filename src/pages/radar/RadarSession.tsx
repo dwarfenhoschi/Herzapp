@@ -55,7 +55,7 @@ function Walkthrough({ data }: { data: Data }) {
   const radar = data.radar!
   const navigate = useNavigate()
   const step = radar.step
-  const updateRadar = (patch: Partial<Radar>) => supabase.from('radars').update(patch).eq('id', radar.id)
+  const updateRadar = (patch: Partial<Radar>) => supabase.from('radars').update(patch).eq('id', radar.id).then()
   const goTo = (s: number) => updateRadar({ step: Math.max(0, Math.min(4, s)) })
   const [hearts, setHearts] = useState(false)
 
@@ -192,7 +192,7 @@ function Agenda({ data }: { data: Data }) {
               <li key={a.id} className="bg-white rounded-xl px-3 py-2 flex items-center gap-2">
                 <span className="text-rose-900/40 w-5">{i + 1}.</span>
                 <span>{a.emoji} {a.title}</span>
-                {!a.topic_id && <button onClick={() => supabase.from('radar_agenda').delete().eq('id', a.id)} className="ml-auto text-rose-300">✕</button>}
+                {!a.topic_id && <button onClick={() => supabase.from('radar_agenda').delete().eq('id', a.id).then()} className="ml-auto text-rose-300">✕</button>}
               </li>
             ))}
           </ol>
@@ -207,7 +207,7 @@ function Discuss({ data }: { data: Data }) {
   if (data.agenda.length === 0) return <Hint><p>Noch keine Themen auf der Agenda. Geht einen Schritt zurück und wählt welche aus.</p></Hint>
   const item = data.agenda.find((a) => a.id === current) ?? data.agenda.find((a) => !a.discussed) ?? data.agenda[0]
   const idx = data.agenda.indexOf(item)
-  const update = (patch: Partial<AgendaItem>) => supabase.from('radar_agenda').update(patch).eq('id', item.id)
+  const update = (patch: Partial<AgendaItem>) => supabase.from('radar_agenda').update(patch).eq('id', item.id).then()
   const discussedCount = data.agenda.filter((a) => a.discussed).length
 
   return (
@@ -285,7 +285,7 @@ function Actions({ data }: { data: Data }) {
       </form>
       <ul className="flex flex-col gap-2">
         {data.actions.map((a) => (
-          <ActionRow key={a.id} action={a} me={me} byId={byId} onDelete={() => supabase.from('radar_actions').delete().eq('id', a.id)} />
+          <ActionRow key={a.id} action={a} me={me} byId={byId} onDelete={() => supabase.from('radar_actions').delete().eq('id', a.id).then()} />
         ))}
       </ul>
     </div>

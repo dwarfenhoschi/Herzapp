@@ -9,7 +9,7 @@ export default function ActionRow({ action, me, byId, onDelete }: { action: Rada
   const toggle = () =>
     supabase.from('radar_actions').update(
       action.completed_at ? { completed_at: null, completed_by: null } : { completed_at: new Date().toISOString(), completed_by: me?.id ?? null },
-    ).eq('id', action.id)
+    ).eq('id', action.id).then()
 
   return (
     <li className="bg-white rounded-2xl p-3 shadow-sm flex gap-3 items-start">
