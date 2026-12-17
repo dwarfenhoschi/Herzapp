@@ -1,7 +1,9 @@
 import { HashRouter, NavLink, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from './lib/auth'
+import { ProfilesProvider } from './lib/profiles'
 import { supabase } from './lib/supabase'
 import Home from './pages/Home'
+import Lists from './pages/Lists'
 import Login from './pages/Login'
 import Placeholder from './pages/Placeholder'
 
@@ -19,6 +21,7 @@ function Shell() {
   if (!session) return <Login />
 
   return (
+    <ProfilesProvider>
     <div className="h-full flex flex-col">
       <header className="flex justify-end p-3">
         <button onClick={() => supabase.auth.signOut()} className="text-xs text-rose-700/70">Abmelden</button>
@@ -27,7 +30,7 @@ function Shell() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/kueche" element={<Placeholder emoji="🍝" title="Küche" text="Rezepte, Wochenplan und Einkaufsliste kommen in Phase 3." />} />
-          <Route path="/listen" element={<Placeholder emoji="📝" title="Listen" text="To-do, Zu besprechen und Zu planen kommen in Phase 2." />} />
+          <Route path="/listen" element={<Lists />} />
           <Route path="/radar" element={<Placeholder emoji="📡" title="RADAR" text="Euer geführter RADAR-Check-in kommt in Phase 4." />} />
           <Route path="/spickzettel" element={<Placeholder emoji="🧰" title="Spickzettel" text="Werkzeuge für schwierige Momente kommen in Phase 5." />} />
         </Routes>
@@ -42,6 +45,7 @@ function Shell() {
         ))}
       </nav>
     </div>
+    </ProfilesProvider>
   )
 }
 
