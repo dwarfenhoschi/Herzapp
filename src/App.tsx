@@ -1,9 +1,9 @@
 import { HashRouter, NavLink, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from './lib/auth'
 import { ProfilesProvider } from './lib/profiles'
-import { supabase } from './lib/supabase'
 import Home from './pages/Home'
 import Lists from './pages/Lists'
+import Settings from './pages/Settings'
 import Login from './pages/Login'
 import KitchenLayout from './pages/kitchen/KitchenLayout'
 import MealPlan from './pages/kitchen/MealPlan'
@@ -35,11 +35,12 @@ function Shell() {
     <ProfilesProvider>
     <div className="h-full flex flex-col">
       <header className="flex justify-end p-3">
-        <button onClick={() => supabase.auth.signOut()} className="text-xs text-rose-700/70">Abmelden</button>
+        <NavLink to="/einstellungen" className="text-xl" aria-label="Einstellungen">⚙️</NavLink>
       </header>
       <main className="flex-1 overflow-y-auto pb-24">
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/einstellungen" element={<Settings />} />
           <Route path="/kueche" element={<KitchenLayout />}>
             <Route index element={<Recipes />} />
             <Route path="neu" element={<RecipeEdit />} />

@@ -11,7 +11,8 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg'],
+      includeAssets: ['icon.svg', 'push-sw.js'],
+      workbox: { importScripts: ['push-sw.js'] },
       manifest: {
         name: 'Mäuschen & Herz',
         short_name: 'Herz',

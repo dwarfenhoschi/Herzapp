@@ -9,7 +9,13 @@ const ProfilesContext = createContext<ProfilesState>({ me: null, byId: {} })
 
 export function ProfilesProvider({ children }: { children: ReactNode }) {
   const { session } = useAuth()
-  const [state, setState] = useState<ProfilesState>({ me: null, byId: {} })
+  const [state, setState] = useState<ProfilesState>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('live:profiles') ?? '') as ProfilesState
+    } catch {
+      return { me: null, byId: {} }
+    }
+  })
 
   useEffect(() => {
     if (!session) return
@@ -18,7 +24,10 @@ export function ProfilesProvider({ children }: { children: ReactNode }) {
       .select('id, household_id, display_name, avatar_emoji, color')
       .then(({ data }) => {
         const byId = Object.fromEntries((data ?? []).map((p) => [p.id, p as Profile]))
-        setState({ me: byId[session.user.id] ?? null, byId })
+        if (!data) return
+        const next = { me: byId[session.user.id] ?? null, byId }
+        setState(next)
+        localStorage.setItem('live:profiles', JSON.stringify(next))
       })
   }, [session])
 
