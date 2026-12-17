@@ -6,6 +6,12 @@ import Home from './pages/Home'
 import Lists from './pages/Lists'
 import Login from './pages/Login'
 import Placeholder from './pages/Placeholder'
+import KitchenLayout from './pages/kitchen/KitchenLayout'
+import MealPlan from './pages/kitchen/MealPlan'
+import RecipeDetail from './pages/kitchen/RecipeDetail'
+import RecipeEdit from './pages/kitchen/RecipeEdit'
+import Recipes from './pages/kitchen/Recipes'
+import Shopping from './pages/kitchen/Shopping'
 
 const TABS = [
   { to: '/', emoji: '💞', label: 'Wir' },
@@ -29,7 +35,14 @@ function Shell() {
       <main className="flex-1 overflow-y-auto pb-24">
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/kueche" element={<Placeholder emoji="🍝" title="Küche" text="Rezepte, Wochenplan und Einkaufsliste kommen in Phase 3." />} />
+          <Route path="/kueche" element={<KitchenLayout />}>
+            <Route index element={<Recipes />} />
+            <Route path="neu" element={<RecipeEdit />} />
+            <Route path="rezept/:id" element={<RecipeDetail />} />
+            <Route path="rezept/:id/bearbeiten" element={<RecipeEdit />} />
+            <Route path="plan" element={<MealPlan />} />
+            <Route path="einkauf" element={<Shopping />} />
+          </Route>
           <Route path="/listen" element={<Lists />} />
           <Route path="/radar" element={<Placeholder emoji="📡" title="RADAR" text="Euer geführter RADAR-Check-in kommt in Phase 4." />} />
           <Route path="/spickzettel" element={<Placeholder emoji="🧰" title="Spickzettel" text="Werkzeuge für schwierige Momente kommen in Phase 5." />} />
@@ -37,7 +50,7 @@ function Shell() {
       </main>
       <nav className="fixed bottom-0 inset-x-0 bg-white/90 backdrop-blur border-t border-rose-100 flex justify-around pb-[env(safe-area-inset-bottom)]">
         {TABS.map((t) => (
-          <NavLink key={t.to} to={t.to} end
+          <NavLink key={t.to} to={t.to} end={t.to === '/'}
             className={({ isActive }) => `flex flex-col items-center py-2 px-1 text-xs ${isActive ? 'text-rose-600 font-semibold' : 'text-rose-900/50'}`}>
             <span className="text-2xl">{t.emoji}</span>
             {t.label}
