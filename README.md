@@ -18,4 +18,4 @@ SQL migrations live in `supabase/migrations/`. `supabase/seed_users.sql` links t
 
 ## Deploy
 
-Pushes to `main` build and deploy to GitHub Pages. Set repository variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
+Pushes to `main` build and deploy to GitHub Pages (Settings > Pages > Source: GitHub Actions). The public Supabase URL and publishable key are in `.env.production`; never commit the service role key.
