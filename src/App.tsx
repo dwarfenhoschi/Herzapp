@@ -12,6 +12,9 @@ import RecipeDetail from './pages/kitchen/RecipeDetail'
 import RecipeEdit from './pages/kitchen/RecipeEdit'
 import Recipes from './pages/kitchen/Recipes'
 import Shopping from './pages/kitchen/Shopping'
+import RadarOverview from './pages/radar/RadarOverview'
+import RadarSession from './pages/radar/RadarSession'
+import RadarTopics from './pages/radar/RadarTopics'
 
 const TABS = [
   { to: '/', emoji: '💞', label: 'Wir' },
@@ -44,7 +47,9 @@ function Shell() {
             <Route path="einkauf" element={<Shopping />} />
           </Route>
           <Route path="/listen" element={<Lists />} />
-          <Route path="/radar" element={<Placeholder emoji="📡" title="RADAR" text="Euer geführter RADAR-Check-in kommt in Phase 4." />} />
+          <Route path="/radar" element={<RadarOverview />} />
+          <Route path="/radar/themen" element={<RadarTopics />} />
+          <Route path="/radar/:id" element={<RadarSession />} />
           <Route path="/spickzettel" element={<Placeholder emoji="🧰" title="Spickzettel" text="Werkzeuge für schwierige Momente kommen in Phase 5." />} />
         </Routes>
       </main>
