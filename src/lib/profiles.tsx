@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { useAuth } from './auth'
 import { supabase } from './supabase'
 
-export type Profile = { id: string; display_name: string; avatar_emoji: string; color: string }
+export type Profile = { id: string; household_id: string; display_name: string; avatar_emoji: string; color: string }
 
 type ProfilesState = { me: Profile | null; byId: Record<string, Profile> }
 const ProfilesContext = createContext<ProfilesState>({ me: null, byId: {} })
@@ -15,7 +15,7 @@ export function ProfilesProvider({ children }: { children: ReactNode }) {
     if (!session) return
     supabase
       .from('profiles')
-      .select('id, display_name, avatar_emoji, color')
+      .select('id, household_id, display_name, avatar_emoji, color')
       .then(({ data }) => {
         const byId = Object.fromEntries((data ?? []).map((p) => [p.id, p as Profile]))
         setState({ me: byId[session.user.id] ?? null, byId })

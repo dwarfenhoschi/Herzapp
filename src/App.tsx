@@ -5,7 +5,6 @@ import { supabase } from './lib/supabase'
 import Home from './pages/Home'
 import Lists from './pages/Lists'
 import Login from './pages/Login'
-import Placeholder from './pages/Placeholder'
 import KitchenLayout from './pages/kitchen/KitchenLayout'
 import MealPlan from './pages/kitchen/MealPlan'
 import RecipeDetail from './pages/kitchen/RecipeDetail'
@@ -15,6 +14,9 @@ import Shopping from './pages/kitchen/Shopping'
 import RadarOverview from './pages/radar/RadarOverview'
 import RadarSession from './pages/radar/RadarSession'
 import RadarTopics from './pages/radar/RadarTopics'
+import Categories from './pages/cheat/Categories'
+import CategoryView from './pages/cheat/CategoryView'
+import ToolView from './pages/cheat/ToolView'
 
 const TABS = [
   { to: '/', emoji: '💞', label: 'Wir' },
@@ -50,7 +52,9 @@ function Shell() {
           <Route path="/radar" element={<RadarOverview />} />
           <Route path="/radar/themen" element={<RadarTopics />} />
           <Route path="/radar/:id" element={<RadarSession />} />
-          <Route path="/spickzettel" element={<Placeholder emoji="🧰" title="Spickzettel" text="Werkzeuge für schwierige Momente kommen in Phase 5." />} />
+          <Route path="/spickzettel" element={<Categories />} />
+          <Route path="/spickzettel/:id" element={<CategoryView />} />
+          <Route path="/spickzettel/werkzeug/:id" element={<ToolView />} />
         </Routes>
       </main>
       <nav className="fixed bottom-0 inset-x-0 bg-white/90 backdrop-blur border-t border-rose-100 flex justify-around pb-[env(safe-area-inset-bottom)]">
