@@ -1,0 +1,56 @@
+import { HashRouter, NavLink, Route, Routes } from 'react-router-dom'
+import { AuthProvider, useAuth } from './lib/auth'
+import { supabase } from './lib/supabase'
+import Home from './pages/Home'
+import Login from './pages/Login'
+import Placeholder from './pages/Placeholder'
+
+const TABS = [
+  { to: '/', emoji: '💞', label: 'Wir' },
+  { to: '/kueche', emoji: '🍝', label: 'Küche' },
+  { to: '/listen', emoji: '📝', label: 'Listen' },
+  { to: '/radar', emoji: '📡', label: 'RADAR' },
+  { to: '/spickzettel', emoji: '🧰', label: 'Spickzettel' },
+]
+
+function Shell() {
+  const { session, loading } = useAuth()
+  if (loading) return <div className="h-full flex items-center justify-center text-6xl animate-pulse">💗</div>
+  if (!session) return <Login />
+
+  return (
+    <div className="h-full flex flex-col">
+      <header className="flex justify-end p-3">
+        <button onClick={() => supabase.auth.signOut()} className="text-xs text-rose-700/70">Abmelden</button>
+      </header>
+      <main className="flex-1 overflow-y-auto pb-24">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/kueche" element={<Placeholder emoji="🍝" title="Küche" text="Rezepte, Wochenplan und Einkaufsliste kommen in Phase 3." />} />
+          <Route path="/listen" element={<Placeholder emoji="📝" title="Listen" text="To-do, Zu besprechen und Zu planen kommen in Phase 2." />} />
+          <Route path="/radar" element={<Placeholder emoji="📡" title="RADAR" text="Euer geführter RADAR-Check-in kommt in Phase 4." />} />
+          <Route path="/spickzettel" element={<Placeholder emoji="🧰" title="Spickzettel" text="Werkzeuge für schwierige Momente kommen in Phase 5." />} />
+        </Routes>
+      </main>
+      <nav className="fixed bottom-0 inset-x-0 bg-white/90 backdrop-blur border-t border-rose-100 flex justify-around pb-[env(safe-area-inset-bottom)]">
+        {TABS.map((t) => (
+          <NavLink key={t.to} to={t.to} end
+            className={({ isActive }) => `flex flex-col items-center py-2 px-1 text-xs ${isActive ? 'text-rose-600 font-semibold' : 'text-rose-900/50'}`}>
+            <span className="text-2xl">{t.emoji}</span>
+            {t.label}
+          </NavLink>
+        ))}
+      </nav>
+    </div>
+  )
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <HashRouter>
+        <Shell />
+      </HashRouter>
+    </AuthProvider>
+  )
+}
